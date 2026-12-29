@@ -36,7 +36,7 @@ from adapters.langgraph.engine.state import GRAPH_VERSION
 from adapters.langgraph.runtime.persistence import postgres_graph_resources
 from bootstrap.storage import prepare_agent_storage
 from victus_platform.database.engine import database_url
-from victus_platform.llm.factory import build_llm_client
+from victus_platform.llm.factory import build_llm_client, llm_configured
 from victus_platform.telemetry.phoenix import (
     initialize_phoenix,
     phoenix_context,
@@ -123,7 +123,7 @@ def create_app(
             shutdown_phoenix(telemetry)
 
     async def health(request: Request) -> JSONResponse:
-        configured = bool(os.getenv("DATABASE_URL") and os.getenv("LITELLM_PROXY_API_BASE"))
+        configured = bool(os.getenv("DATABASE_URL") and llm_configured())
         ready = configured or graph is not None
         if configured and graph is None:
             try:
